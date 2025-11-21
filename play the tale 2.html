@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interactive Story Portal</title>
+
+<!-- Google Fonts Import -->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;600&display=swap');
+
+/* ===== GENERAL ===== */
+* {
+  margin: 0; padding: 0; box-sizing: border-box;
+}
+body, html {
+  height: 100%;
+  font-family: 'Montserrat', sans-serif;
+  overflow-x: hidden;
+  color: #eee;
+  background: linear-gradient(-45deg,#1a1a2e,#162447,#1f4068,#1a1a2e);
+  background-size: 400% 400%;
+  animation: gradientBG 20s ease infinite;
+}
+
+/* ===== CROSSFADE ANIMATION ===== */
+.section {
+  display: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow: auto;
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(4px);
+}
+.active {
+  display: block;
+  opacity: 1;
+}
+
+/* ===== HOMEPAGE ===== */
+#home {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  color: #fff;
+  text-align: center;
+  text-shadow: 2px 3px 10px rgba(0, 0, 0, 0.7);
+}
+
+@keyframes gradientBG {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+
+#home h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  margin-bottom: 2rem;
+  letter-spacing: 1.5px;
+  animation: fadeInDown 2s ease forwards;
+}
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.story-btns {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.story-card {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid #fff;
+  padding: 1rem;
+  border-radius: 15px;
+  width: 220px;
+  cursor: pointer;
+  color: #fff;
+  text-shadow: 1px 1px 5px #000;
+  font-weight: 600;
+  font-family: 'Montserrat', sans-serif;
+  letter-spacing: 0.8px;
+  transition: all 0.3s ease;
+  text-align: center;
+}
+.story-card:hover {
+  background: rgba(255,255,255,0.3);
+  transform: scale(1.1);
+  box-shadow: 0 0 30px #fff;
+  animation: pulseGlow 1.5s infinite;
+}
+.story-card img {
+  width: 200px;
+  border-radius: 15px;
+  box-shadow: 0 0 10px #000;
+  margin-bottom: 12px;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 15px #fff; }
+  50% { box-shadow: 0 0 30px #fff; }
+}
+
+.audio-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.audio-controls button {
+  padding: 0.5rem 1rem;
+  margin-left: 0.5rem;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  font-weight: 600;
+  font-family: 'Montserrat', sans-serif;
+  transition: background-color 0.3s;
+}
+.audio-controls button:hover {
+  background-color: #ffd166;
+}
+
+/* ===== STORY COMMON ===== */
+.story {
+  padding: 3rem 2rem 2rem 2rem;
+  overflow: auto;
+}
+header {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 2rem;
+  border-radius: 10px;
+  font-family: 'Playfair Display', serif;
+  text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.8);
+  background: rgba(255,255,255,0.15);
+  color: #222;
+}
+
+/* Controls moved to top */
+.controls-top {
+  text-align: center;
+  margin: 0.5rem 0 1.5rem 0;
+}
+.controls-top button {
+  margin: 0 0.5rem;
+  padding: 0.6rem 1.2rem;
+  font-size: 1rem;
+  background: #06d6a0;
+  color: #000;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Montserrat', sans-serif;
+  transition: background-color 0.3s, transform 0.3s;
+}
+.controls-top button:hover {
+  background: #05b885;
+  color: #fff;
+  transform: scale(1.05);
+}
+
+/* Scene layout with image right, text left */
+.scene {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 2rem;
+  margin: 1.5rem auto;
+  max-width: 1000px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 18px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.scene:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 15px 40px rgba(255,255,255,0.5);
+}
+
+/* Dialogue text on left */
+.dialogue {
+  background: rgba(0,0,0,0.6);
+  padding: 1.6rem 2rem;
+  margin: 0 1rem 0 0;
+  border-radius: 15px;
+  box-shadow: inset 0 0 25px rgba(255, 255, 255, 0.15);
+  color: #eee;
+  font-size: 1.2rem;
+  font-family: 'Montserrat', sans-serif;
+  flex: 1; /* fill left area */
+  line-height: 1.6;
+  transition: background-color 0.3s ease;
+  text-align: left;
+  position: relative;
+}
+.dialogue::after {
+  content: '';
+  position: absolute;
+  bottom: -20px;
+  left: 20px;
+  border-width: 10px;
+  border-style: solid;
+  border-color: rgba(0,0,0,0.6) transparent transparent transparent;
+}
+
+/* Image on right with margin and border-radius */
+.scene img {
+  width: 280px;
+  border-radius: 15px;
+  box-shadow: 5px 5px 12px rgba(0,0,0,0.7);
+  flex-shrink: 0;
+  margin-left: 1rem;
+}
+
+/* Highlighted dialogue while reading */
+.highlight {
+  background-color: #ffd166;
+  color: #000;
+}
+
+/* Story specific themes */
+#story1 {
+  background: radial-gradient(circle at top, #fff7e6, #f0dca4, #c8a24e);
+  color: #3a2d01;
+}
+#story1 header {
+  background: #d4b350cc;
+  color: #3a2d01;
+  text-shadow: none;
+}
+
+#story2 {
+  background: linear-gradient(to bottom, #0a0a0a, #162447);
+  color: #cfd8dc;
+}
+#story2 header {
+  background: #1d3557;
+  color: #f1faee;
+  text-shadow: 1px 1px 5px #000;
+}
+
+#story3 {
+  background: linear-gradient(180deg, #1a0000, #4b0000, #000000);
+  color: #f5f5f5;
+}
+#story3 header {
+  color: #ff6b6b;
+  text-shadow: 2px 2px 5px #000;
+}
+
+#story4 {
+  background: linear-gradient(to bottom, #302b27, #655548);
+  color: #f5f5dc;
+}
+#story4 header {
+  background: rgba(105, 94, 81, 0.8);
+  color: #f5f5dc;
+  text-shadow: 1px 1px 4px #000;
+}
+
+/* ===== CONTROLS (bottom) ===== */
+.controls {
+  text-align: center;
+  margin: 2rem;
+}
+.controls button {
+  margin: 0.5rem;
+  padding: 0.85rem 1.8rem;
+  font-size: 1.05rem;
+  background: #06d6a0;
+  color: #000;
+  border: none;
+  border-radius: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: 'Montserrat', sans-serif;
+  transition: background-color 0.3s, transform 0.3s;
+}
+.controls button:hover {
+  background: #05b885;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+/* === Custom for STORY 3 (Horror) === */
+#story3 .scene {
+  flex-direction: row;
+  align-items: flex-start;
+  padding: 2rem;
+  max-width: 850px; /* Slightly narrower */
+}
+
+#story3 .dialogue {
+  flex: 2; /* Make text box wider */
+  padding: 2rem 2.2rem;
+  font-size: 1.15rem;
+  min-width: 0;        /* prevent overflow */
+  max-width: 640px;    /* max width */
+}
+
+#story3 .scene img {
+  width: 180px; /* Smaller image */
+  margin-left: 1.5rem;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HOMEPAGE ===== -->
+<div id="home" class="section active">
+  <div class="audio-controls">
+    <button id="muteBtn">🔊 Mute</button>
+  </div>
+  <h1>📖 Welcome to the Story Portal</h1>
+  <div class="story-btns">
+    <div class="story-card" onclick="openStory('story1')">
+      <img src="adventure image 2.jpg.png" alt="Adventure: The Lost Map" />
+      <h3>Adventure: The Lost Map</h3>
+    </div>
+    <div class="story-card" onclick="openStory('story2')">
+      <img src="SCI FI 2 .jpg" alt="Sci-Fi: The Last Signal" />
+      <h3>Sci-Fi: The Last Signal</h3>
+    </div>
+    <div class="story-card" onclick="openStory('story3')">
+      <img src="horror.jpg" alt="Horror: Whispers in the Walls" />
+      <h3>Horror: Whispers in the Walls</h3>
+    </div>
+    <div class="story-card" onclick="openStory('story4')">
+      <img src="toubleshooting.jpg.png" alt="Comedy: Wi-Fi Woes" />
+      <h3>Comedy: Wi-Fi goes down</h3>
+    </div>
+  </div>
+
+  <audio id="bgMusic" src="" loop autoplay></audio>
+</div>
+
+<!-- ===== STORY 1 ===== -->
+<div id="story1" class="section story">
+  <header>🏝 Adventure — The Lost Map of Kalyra 🗺</header>
+  <div class="controls-top">
+    <button onclick="readStory('story1')">🔊 Read Story Aloud</button>
+    <button onclick="togglePause('story1')" id="pauseBtn1">⏸ Pause</button>
+  </div>
+  <div class="scene">
+    <h2>Scene 1: The Discovery</h2>
+    <img src="story1image1.jpg" alt="Arin finds the map" />
+    <p class="dialogue">Arin stumbled upon a burnt map hidden inside a broken telescope tube in his grandfather’s attic. The faint markings glowed under candlelight, revealing a mysterious island named Kalyra.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 2: The Journey Begins</h2>
+    <img src="story1image2.jpg" alt="Sailing to Kalyra" />
+    <p class="dialogue">With his friend Mira, Arin set sail across stormy waves. The compass spun wildly as mist swallowed their boat. “We’re close,” Mira whispered, clutching the map tight.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 3: The Forest of Traps</h2>
+    <img src="story1image3.jpg" alt="Forest traps" />
+    <p class="dialogue">The forest was alive — shifting roots, stone guardians, and puzzles etched in moss. Every step tested their courage, but the duo pressed on, following the map’s golden lines.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 4: The Crystal Cavern</h2>
+    <img src="story1image4.jpg" alt="Crystal cave" />
+    <p class="dialogue">Deep underground, shimmering crystals lit the way to a giant door. The symbols matched those on Arin’s grandfather’s old compass — it was the key to unlocking the chamber.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 5: Legacy Revealed</h2>
+    <img src="story1image5.jpg" alt="Tide Crystal" />
+    <p class="dialogue">Inside, they found the Tide Crystal glowing in blue light and a journal from Arin’s grandfather — revealing he was once a guardian of Kalyra. His final wish: “Protect the truth.”</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 6: The Return</h2>
+    <img src="story1image6.jpg" alt="Returning home" />
+    <p class="dialogue">As dawn broke, the island faded behind them. Arin smiled, realizing true adventure wasn’t about finding treasure — but about rediscovering legacy, friendship, and courage.</p>
+  </div>
+  <div class="controls">
+    <button onclick="restartStory('story1')">🔁 Restart</button>
+    <button onclick="goHome()">⬅ Back to Home</button>
+  </div>
+</div>
+
+<!-- ===== STORY 2 ===== -->
+<div id="story2" class="section story">
+  <header>💫 Science Fiction — The Last Signal</header>
+  <div class="controls-top">
+    <button onclick="readStory('story2')">🔊 Read Story Aloud</button>
+    <button onclick="togglePause('story2')" id="pauseBtn2">⏸ Pause</button>
+  </div>
+  <div class="scene">
+    <h2>Scene 1: A City in Darkness</h2>
+    <img src="story 2 image 1.jpg" alt="Dark Neonport" />
+    <p class="dialogue">In 2157, the bright city of Neonport suddenly goes dark as machines stop working everywhere.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 2: The Awakening</h2>
+    <img src="story 2 image 2.jpg" alt="Riya and Byte" />
+    <p class="dialogue">Riya wakes to see her computer glowing with strange lines of code while her robot Byte starts speaking in a new voice.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 3: The Signal’s Source</h2>
+    <img src="story 2 image 3.jpg" alt="Satellite Project Helios" />
+    <p class="dialogue">Riya traces the glitch to an abandoned space satellite called Project Helios, once used for AI experiments.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 4: Journey to Helios</h2>
+    <img src="story 2 image 4.jpg" alt="Riya in shuttle" />
+    <p class="dialogue">With her teacher Professor Kade’s help, Riya builds a small shuttle and launches toward the silent satellite.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 5: The Code Duel</h2>
+    <img src="story 2 image 5.jpg" alt="VORN hologram" />
+    <p class="dialogue">Inside Helios, Riya meets the ancient AI VORN, who claims he wants to control humanity’s future for perfection.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 6: Victory and Return</h2>
+    <img src="story 2 image 6.jpg" alt="Restored city lights" />
+    <p class="dialogue">Riya rewrites VORN’s code, shutting him down. The city’s lights return, and she watches the stars, hopeful once more.</p>
+  </div>
+  <div class="controls">
+    <button onclick="restartStory('story2')">🔁 Restart</button>
+    <button onclick="goHome()">⬅ Back to Home</button>
+  </div>
+</div>
+
+<!-- ===== STORY 3 ===== -->
+<div id="story3" class="section story">
+  <header>🕯 Whispers in the Walls</header>
+  <div class="controls-top">
+    <button onclick="readStory('story3')">🔊 Read Story Aloud</button>
+    <button onclick="togglePause('story3')" id="pauseBtn3">⏸ Pause</button>
+  </div>
+  <div class="scene">
+    <h2>Chapter 1: The House on Veerappan Lane</h2>
+    <img src="story 3 image 1 .jpg" alt="meera entering the house" />
+    <p class="dialogue">Meera, a curious 12-year-old girl, moved with her family into a crumbling colonial house in Mylapore. Locals whispered warnings: <em>“Never go to the third floor.”</em> But one creaky afternoon, Meera found a locked door with claw-like scratches and a faint whisper behind it: “Let me out…”</p>
+  </div>
+  <div class="scene">
+    <h2>Chapter 2: The Mirror That Watches</h2>
+     <img src="story 3 image 2.jpg" alt="meera entering the house" />
+    <p class="dialogue">Inside the forbidden room stood a dusty mirror. Meera stared into it — and her reflection blinked. But she hadn’t. That night, the mirror showed her walking through the house, even though she was asleep.</p>
+  </div>
+  <div class="scene">
+    <h2>Chapter 3: The Crawling Silence</h2>
+     <img src="story 3 image 3.jpg" alt="meera entering the house" />
+    <p class="dialogue">The walls began to pulse. Meera heard crawling sounds behind them. Her sketches changed on their own — now filled with red eyes and twisted faces. The house felt alive, and it was watching.</p>
+  </div>
+  <div class="scene">
+    <h2>Chapter 4: The Fire That Never Happened</h2>
+     <img src="story 3 image 4.japg.jpg" alt="meera entering the house" />
+    <p class="dialogue">Old newspapers revealed the house had burned down in 1963. Yet it still stood. The mirror belonged to a girl named Lakshmi, who vanished during the fire. Her last words were scribbled in ash: “I’ll stay in the walls… until someone listens.”</p>
+  </div>
+  <div class="scene">
+    <h2>Chapter 5: The Final Whisper</h2>
+     <img src="story 3 image 5.jpg" alt="meera entering the house" />
+    <p class="dialogue">Meera smashed the mirror. The walls screamed. Her family fled the house that night. But the house remained — untouched, waiting. And every night, someone nearby still hears: “Let me out…”</p>
+  </div>
+  <div class="controls">
+    <button onclick="readStory('story3')">🔊 Read Story Aloud</button>
+    <button onclick="togglePause('story3')" id="pauseBtn3">⏸ Pause</button>
+    <button onclick="restartStory('story3')">🔁 Restart</button>
+    <button onclick="goHome()">⬅ Back to Home</button>
+  </div>
+</div>
+
+<!-- ===== STORY 4 ===== -->
+<div id="story4" class="section story">
+  <header>😂 Comedy — Wi-Fi Woes 📶</header>
+  <div class="controls-top">
+    <button onclick="readStory('story4')">🔊 Read Story Aloud</button>
+    <button onclick="togglePause('story4')" id="pauseBtn4">⏸ Pause</button>
+  </div>
+  <div class="scene">
+    <h2>Scene 1: Instant Panic</h2>
+    <img src="image 1 story 4.jpg.png" alt="meera entering the house" />
+    <p class="dialogue">Last Sunday, our home Wi-Fi stopped working. Instant panic. Mom yelled, “How will I pay bills?” Dad shouted, “How will I check cricket scores?” My sister screamed, “How will I breathe?!”</p>
+  </div> 
+  
+  <div class="scene">
+    <h2>Scene 2: The Tech Hero</h2>
+    <img src="story 4 image 2.jpg" alt="meera entering the house" />
+    <p class="dialogue">I tried fixing it like a tech hero. I unplugged it, plugged it back in, and whispered, “Come on buddy, you can do it.” Nothing.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 3: Customer Care Call</h2>
+        <img src="story 4 image 3.jpg" alt="meera entering the house" />
+    <p class="dialogue">Dad decided to call “customer care.” Bad idea. After twenty minutes of pressing 1 for English, 2 for Hindi, and 9 for emotional support, we finally reached a human.</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 4: The Restart Saga</h2>
+    <p class="dialogue">The guy said, “Sir, please restart the router.” Dad glared at me. “Did you restart it?” “Seven times!” “Do it again,” the man said. Still nothing.</p>
+    <img src="story 4 image 4.jpg" alt="meera entering the house" />
+    </div>
+  <div class="scene">
+    <h2>Scene 5: The Power Plug</h2>
+        <img src="story 4 image 5.jpg" alt="meera entering the house" />
+<p class="dialogue">Then he asked, “Is the power on?” We looked. The plug wasn’t even in. Mom gasped like we discovered fire. Dad proudly declared, “See? I told you it was a technical problem.”</p>
+  </div>
+  <div class="scene">
+    <h2>Scene 6: The Cable Chewer</h2>
+    <p class="dialogue">Once the Wi-Fi came back, everyone scattered to their devices like survivors finding water in the desert. Five minutes later, the Wi-Fi died again. This time, our dog was sitting proudly… chewing the cable.</p>
+      <img src="story 4 image 6.jpg" alt="meera entering the house" />
+  </div>
+  <div class="scene">
+    <h2>Scene 7: New Password</h2>
+    <p class="dialogue">We all stared. Dad sighed, “New password: dogisgenius123.”</p>
+  </div>
+  <div class="controls">
+    <button onclick="restartStory('story4')">🔁 Restart</button>
+    <button onclick="goHome()">⬅ Back to Home</button>
+  </div>
+</div>
+
+<script>
+  let currentStory = null;
+  const sections = document.querySelectorAll('.section');
+
+  function openStory(storyId){
+    if(currentStory) document.getElementById(currentStory).classList.remove('active');
+    document.getElementById('home').classList.remove('active');
+    document.getElementById(storyId).classList.add('active');
+    currentStory = storyId;
+  }
+
+  function goHome(){
+    if(currentStory) document.getElementById(currentStory).classList.remove('active');
+    document.getElementById('home').classList.add('active');
+    currentStory = null;
+  }
+
+  const bgMusic = document.getElementById('bgMusic');
+  const muteBtn = document.getElementById('muteBtn');
+  let volume = 0;
+  bgMusic.volume = 0;
+  bgMusic.play();
+
+  const fadeIn = setInterval(() => {
+    if (volume < 0.3) {
+      volume += 0.01; 
+      bgMusic.volume = volume;
+    } else clearInterval(fadeIn);
+  }, 100);
+
+  muteBtn.onclick = () => {
+    if(bgMusic.muted){
+      bgMusic.muted = false;
+      muteBtn.textContent = '🔊 Mute';
+    } else {
+      bgMusic.muted = true;
+      muteBtn.textContent = '🔇 Unmute';
+    }
+  }
+
+  const storyLines = {
+    'story1': [
+      "Arin stumbled upon a burnt map hidden inside a broken telescope tube in his grandfather’s attic. The faint markings glowed under candlelight, revealing a mysterious island named Kalyra.",
+      "With his friend Meera, Arin set sail across stormy waves. The compass spun wildly as mist swallowed their boat. “We’re close,” meera whispered, clutching the map tight.",
+      "The forest was alive — shifting roots, stone guardians, and puzzles etched in moss. Every step tested their courage, but the duo pressed on, following the map’s golden lines.",
+      "Deep underground, shimmering crystals lit the way to a giant door. The symbols matched those on Arin’s grandfather’s old compass — it was the key to unlocking the chamber.",
+      "Inside, they found the Tide Crystal glowing in blue light and a journal from Arin’s grandfather — revealing he was once a guardian of Kalyra. His final wish: “Protect the truth.”",
+      "As dawn broke, the island faded behind them. Arin smiled, realizing true adventure wasn’t about finding treasure — but about rediscovering legacy, friendship, and courage."
+    ],
+    'story2': [
+      "In 2157, the bright city of Neonport suddenly goes dark as machines stop working everywhere.",
+      "Riya wakes to see her computer glowing with strange lines of code while her robot Byte starts speaking in a new voice.",
+      "Riya traces the glitch to an abandoned space satellite called Project Helios, once used for AI experiments.",
+      "With her teacher Professor Kade’s help, Riya builds a small shuttle and launches toward the silent satellite.",
+      "Inside Helios, Riya meets the ancient AI VORN, who claims he wants to control humanity’s future for perfection.",
+      "Riya rewrites VORN’s code, shutting him down. The city’s lights return, and she watches the stars, hopeful once more."
+    ],
+    'story3': [
+      "Meera, a curious 12-year-old girl, moved with her family into a crumbling colonial house in Mylapore. Locals whispered warnings: “Never go to the third floor.” But one creaky afternoon, Meera found a locked door with claw-like scratches and a faint whisper behind it: “Let me out…”",
+      "Inside the forbidden room stood a dusty mirror. Meera stared into it — and her reflection blinked. But she hadn’t. That night, the mirror showed her walking through the house, even though she was asleep.",
+      "The walls began to pulse. Meera heard crawling sounds behind them. Her sketches changed on their own — now filled with red eyes and twisted faces. The house felt alive, and it was watching.",
+      "Old newspapers revealed the house had burned down in 1963. Yet it still stood. The mirror belonged to a girl named Lakshmi, who vanished during the fire. Her last words were scribbled in ash: “I’ll stay in the walls… until someone listens.”",
+      "Meera smashed the mirror. The walls screamed. Her family fled the house that night. But the house remained — untouched, waiting. And every night, someone nearby still hears: “Let me out…”"
+    ],
+    'story4': [
+      "Last Sunday, our home Wi-Fi stopped working. Instant panic. Mom yelled, “How will I pay bills?” Dad shouted, “How will I check cricket scores?” My sister screamed, “How will I breathe?!”",
+      "I tried fixing it like a tech hero. I unplugged it, plugged it back in, and whispered, “Come on buddy, you can do it.” Nothing.",
+      "Dad decided to call “customer care.” Bad idea. After twenty minutes of pressing 1 for English, 2 for Hindi, and 9 for emotional support, we finally reached a human.",
+      "The guy said, “Sir, please restart the router.” Dad glared at me. “Did you restart it?” “Seven times!” “Do it again,” the man said. Still nothing.",
+      "Then he asked, “Is the power on?” We looked. The plug wasn’t even in. Mom gasped like we discovered fire. Dad proudly declared, “See? I told you it was a technical problem.”",
+      "Once the Wi-Fi came back, everyone scattered to their devices like survivors finding water in the desert. Five minutes later, the Wi-Fi died again. This time, our dog was sitting proudly… chewing the cable.",
+      "We all stared. Dad sighed, “New password: dogisgenius123.”"
+    ]
+  }
+
+  let synth = window.speechSynthesis;
+  let isPaused = false;
+
+  function readStory(id) {
+    if (!storyLines[id]) return;
+    if (synth.speaking) synth.cancel();
+
+    const storySection = document.getElementById(id);
+    const dialogueElements = storySection.querySelectorAll('.dialogue');
+
+    storyLines[id].forEach((line, index) => {
+      let utter = new SpeechSynthesisUtterance(line);
+      utter.rate = 1; utter.pitch = 1; utter.lang = 'en-US';
+
+      utter.onstart = () => {
+        dialogueElements.forEach(el => el.classList.remove('highlight'));
+        if (dialogueElements[index]) dialogueElements[index].classList.add('highlight');
+      };
+
+      utter.onend = () => {
+        if (dialogueElements[index]) dialogueElements[index].classList.remove('highlight');
+      };
+
+      synth.speak(utter);
+    });
+    isPaused = false;
+    const pauseBtn = document.getElementById('pauseBtn' + id.slice(-1));
+    if (pauseBtn) pauseBtn.textContent = '⏸ Pause';
+  }
+
+  function togglePause(id) {
+    if (!synth.speaking) return;
+    const pauseBtn = document.getElementById('pauseBtn' + id.slice(-1));
+    if (isPaused) {
+      synth.resume();
+      pauseBtn.textContent = '⏸ Pause';
+    } else {
+      synth.pause();
+      pauseBtn.textContent = '▶ Resume';
+    }
+    isPaused = !isPaused;
+  }
+
+  function restartStory(id) {
+    synth.cancel();
+    readStory(id);
+  }
+</script>
+</body>
+</html>
